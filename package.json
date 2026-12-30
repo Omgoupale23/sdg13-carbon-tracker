@@ -1,0 +1,18 @@
+{
+  "name": "daily-carbon-footprint-tracker",
+  "version": "1.0.0",
+  "description": "Simple full-stack Daily Carbon Footprint Tracker for SDG 13 using Node.js, Express, MongoDB (Mongoose), EJS, Bootstrap, and Chart.js",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "mongoose": "^8.9.5"
+  }
+}

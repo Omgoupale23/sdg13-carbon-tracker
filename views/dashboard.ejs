@@ -1,0 +1,186 @@
+<%- include('partials/header', { title: 'Dashboard' }) %>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 fw-bold mb-1">Your Carbon Dashboard</h1>
+    <p class="text-muted small mb-0">Track daily emissions and act on your biggest impact area</p>
+  </div>
+  <a href="/log" class="btn btn-sdg">+ Log Daily Activity</a>
+</div>
+
+<div class="card glass-card tip-card mb-4">
+  <div class="card-body p-3 p-sm-4">
+    <div class="mb-2">
+      <span class="tip-badge">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path>
+          <path d="M9 18h6"></path>
+          <path d="M10 22h4"></path>
+        </svg>
+        Climate Action Tip &middot; <%= tip.category %>
+      </span>
+    </div>
+    <p class="mb-0"><%= tip.tip %></p>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-12 col-lg-5">
+    <div class="card glass-card h-100">
+      <div class="card-body p-4 d-flex flex-column justify-content-center">
+        <div class="text-muted small text-uppercase fw-semibold mb-1">Total CO₂ Emissions</div>
+        <div class="stat-value mb-3"><%= totals.overall.toFixed(2) %> kg</div>
+        <ul class="list-group list-group-flush breakdown-list">
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <span><span class="category-dot dot-commute"></span>Commute</span>
+            <strong><%= totals.commute.toFixed(2) %> kg</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <span><span class="category-dot dot-electricity"></span>Electricity</span>
+            <strong><%= totals.electricity.toFixed(2) %> kg</strong>
+          </li>
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <span><span class="category-dot dot-diet"></span>Diet</span>
+            <strong><%= totals.diet.toFixed(2) %> kg</strong>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-7">
+    <div class="card glass-card h-100">
+      <div class="card-body p-4 d-flex flex-column justify-content-center">
+        <h2 class="h6 fw-bold text-center mb-3">Emissions Breakdown by Category (kg CO₂)</h2>
+        <% if (entries.length > 0 && totals.overall > 0) { %>
+          <div class="chart-container">
+            <canvas id="emissionsChart"></canvas>
+          </div>
+        <% } else { %>
+          <p class="text-muted text-center mb-0 py-5">
+            No emission data yet. Log your first daily activity to see the chart.
+          </p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card glass-card overflow-hidden">
+  <div class="card-header py-3 px-4 d-flex justify-content-between align-items-center">
+    <h2 class="h6 fw-bold mb-0">History</h2>
+    <span class="entry-count-badge"><%= entries.length %> <%= entries.length === 1 ? 'entry' : 'entries' %></span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover table-glass align-middle">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Commute</th>
+          <th>Electricity</th>
+          <th>Diet</th>
+          <th class="text-end">Total CO₂</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (entries.length === 0) { %>
+          <tr>
+            <td colspan="6" class="text-center text-muted py-5">
+              No entries yet. <a href="/log" class="auth-link">Log your first day</a>.
+            </td>
+          </tr>
+        <% } else { %>
+          <% entries.forEach((entry) => { %>
+            <tr>
+              <td class="text-nowrap fw-medium"><%= entry.date %></td>
+              <td>
+                <%= entry.commuteKm %> km (<%= commuteLabels[entry.commuteMode] %>)
+                <div class="small text-muted"><%= entry.commuteCo2.toFixed(2) %> kg</div>
+              </td>
+              <td>
+                <%= entry.electricityKwh %> kWh
+                <div class="small text-muted"><%= entry.electricityCo2.toFixed(2) %> kg</div>
+              </td>
+              <td>
+                <%= dietLabels[entry.dietType] %>
+                <div class="small text-muted"><%= entry.dietCo2.toFixed(2) %> kg</div>
+              </td>
+              <td class="text-end fw-bold text-nowrap"><%= entry.totalCo2.toFixed(2) %> kg</td>
+              <td class="text-end">
+                <form action="/entries/<%= entry._id %>/delete" method="POST" class="d-inline">
+                  <button type="submit" class="btn btn-outline-danger btn-sm btn-pill-outline">
+                    Delete
+                  </button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<% if (entries.length > 0 && totals.overall > 0) { %>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script>
+    (function () {
+      function getChartColors() {
+        var isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+        return {
+          legend: isDark ? '#e2e8f0' : '#1e293b',
+          border: isDark ? 'rgba(15, 26, 36, 0.75)' : 'rgba(255, 255, 255, 0.85)'
+        };
+      }
+
+      var colors = getChartColors();
+      var ctx = document.getElementById('emissionsChart');
+      var emissionsChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Commute', 'Electricity', 'Diet'],
+          datasets: [
+            {
+              data: [<%= totals.commute %>, <%= totals.electricity %>, <%= totals.diet %>],
+              backgroundColor: ['#10b981', '#f59e0b', '#0ea5e9'],
+              borderColor: colors.border,
+              borderWidth: 2,
+              hoverOffset: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: colors.legend,
+                padding: 18,
+                usePointStyle: true,
+                pointStyle: 'circle',
+                font: {
+                  family: "'Plus Jakarta Sans', system-ui, sans-serif",
+                  size: 13,
+                  weight: '600'
+                }
+              }
+            }
+          }
+        }
+      });
+
+      document.addEventListener('carbon:themechange', function () {
+        var updated = getChartColors();
+        emissionsChart.options.plugins.legend.labels.color = updated.legend;
+        emissionsChart.data.datasets[0].borderColor = updated.border;
+        emissionsChart.update();
+      });
+    })();
+  </script>
+<% } %>
+
+<%- include('partials/footer') %>

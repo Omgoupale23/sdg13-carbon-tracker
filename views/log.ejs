@@ -1,0 +1,95 @@
+<%- include('partials/header', { title: 'Log Daily Activity' }) %>
+
+<div class="row justify-content-center py-2">
+  <div class="col-12 col-md-8 col-lg-6">
+    <div class="card glass-card p-4 p-sm-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h1 class="h4 fw-bold mb-1">Log Daily Footprint</h1>
+          <p class="text-muted small mb-0">Enter your commute, electricity, and diet for the day</p>
+        </div>
+        <a href="/dashboard" class="btn btn-outline-secondary btn-sm btn-pill-outline">Back</a>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-danger py-2 small rounded-3"><%= error %></div>
+      <% } %>
+
+      <form action="/log" method="POST">
+        <div class="mb-3">
+          <label for="date" class="form-label">Date</label>
+          <input
+            type="date"
+            class="form-control"
+            id="date"
+            name="date"
+            value="<%= form.date %>"
+            required
+          />
+        </div>
+
+        <hr class="my-3 glass-divider" />
+        <h2 class="section-heading mb-2">Commute</h2>
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-sm-6">
+            <label for="commuteKm" class="form-label">Distance (km)</label>
+            <input
+              type="number"
+              class="form-control"
+              id="commuteKm"
+              name="commuteKm"
+              min="0"
+              step="0.1"
+              placeholder="e.g. 12.5"
+              value="<%= form.commuteKm %>"
+              required
+            />
+          </div>
+          <div class="col-12 col-sm-6">
+            <label for="commuteMode" class="form-label">Transport Mode</label>
+            <select class="form-select" id="commuteMode" name="commuteMode" required>
+              <% Object.keys(commuteFactors).forEach((mode) => { %>
+                <option value="<%= mode %>" <%= form.commuteMode === mode ? 'selected' : '' %>>
+                  <%= commuteLabels[mode] %> (<%= commuteFactors[mode] %> kg/km)
+                </option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <h2 class="section-heading mb-2">Electricity</h2>
+        <div class="mb-3">
+          <label for="electricityKwh" class="form-label">Usage (kWh)</label>
+          <input
+            type="number"
+            class="form-control"
+            id="electricityKwh"
+            name="electricityKwh"
+            min="0"
+            step="0.1"
+            placeholder="e.g. 6.0"
+            value="<%= form.electricityKwh %>"
+            required
+          />
+          <div class="form-text">Fixed factor: <%= electricityFactor %> kg CO₂ per kWh</div>
+        </div>
+
+        <h2 class="section-heading mb-2">Diet</h2>
+        <div class="mb-4">
+          <label for="dietType" class="form-label">Daily Diet Type</label>
+          <select class="form-select" id="dietType" name="dietType" required>
+            <% Object.keys(dietFactors).forEach((diet) => { %>
+              <option value="<%= diet %>" <%= form.dietType === diet ? 'selected' : '' %>>
+                <%= dietLabels[diet] %> (<%= dietFactors[diet] %> kg CO₂/day)
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-sdg w-100 py-2">Calculate &amp; Save</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

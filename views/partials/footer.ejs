@@ -1,0 +1,25 @@
+  </main>
+  <footer class="py-3 text-center small footer-glass">
+    <div class="container">
+      Daily Carbon Footprint Tracker &middot; Supporting UN SDG 13 (Climate Action)
+    </div>
+  </footer>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (function () {
+      var toggle = document.getElementById('themeToggle');
+      if (!toggle) return;
+
+      toggle.addEventListener('click', function () {
+        var current = document.documentElement.getAttribute('data-bs-theme') || 'light';
+        var next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-bs-theme', next);
+        try {
+          localStorage.setItem('carbon-theme', next);
+        } catch (e) {}
+        document.dispatchEvent(new CustomEvent('carbon:themechange', { detail: { theme: next } }));
+      });
+    })();
+  </script>
+</body>
+</html>
